@@ -89,20 +89,22 @@ PawPal+ includes an agentic AI schedule-coach workflow in
 [`AIScheduleCoach/ai_schedule_coach.py`](AIScheduleCoach/ai_schedule_coach.py). The coach:
 
 1. Retrieves incomplete tasks due today or tomorrow and the owner's available time.
-2. Sends a constrained task list to an OpenAI-compatible planner.
+2. Sends a constrained task list to Google's OpenAI-compatible Gemini endpoint.
 3. Validates task IDs, completion status, duplicate conflicts, and the time budget.
 4. Displays an AI result or a deterministic priority-sorted fallback.
 5. Never modifies pets or tasks; the owner reviews the proposal before acting.
 
-Set `OPENAI_API_KEY` to enable live AI planning. `OPENAI_MODEL` is optional and
-defaults to `gpt-4o-mini`. Without a key or when the provider fails, the app uses
-its local priority fallback.
+Set `GEMINI_API_KEY` to enable live Gemini planning. `GEMINI_MODEL` is optional
+and defaults to `gemini-4-neon`. Without a key or when the provider fails, the
+app uses its local priority fallback.
 
 ```powershell
-$env:OPENAI_API_KEY="your-key"
-$env:OPENAI_MODEL="gpt-4o-mini"
+$env:GEMINI_API_KEY="your-key"
+$env:GEMINI_MODEL="gemini-4-neon"
 streamlit run app.py
 ```
+
+Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
 
 ## 📐 Smarter Scheduling
 

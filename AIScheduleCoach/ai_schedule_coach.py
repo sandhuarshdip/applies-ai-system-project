@@ -37,16 +37,16 @@ class Planner(Protocol):
         """Return a proposal for the retrieved context."""
 
 
-class OpenAIPlanner:
-    """Small OpenAI-compatible chat-completions client."""
+class GeminiPlanner:
+    """Gemini chat-completions client using Google's OpenAI-compatible endpoint."""
 
     def plan(self, context: RetrievedContext) -> ScheduleProposal:
-        api_key = os.getenv("OPENAI_API_KEY")
+        api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
-            raise RuntimeError("OPENAI_API_KEY is not set.")
+            raise RuntimeError("GEMINI_API_KEY is not set.")
 
         payload = {
-            "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+            "model": os.getenv("GEMINI_MODEL", "gemini-4-neon"),
             "temperature": 0.2,
             "response_format": {"type": "json_object"},
             "messages": [
@@ -72,7 +72,7 @@ class OpenAIPlanner:
         }
 
         request = urllib.request.Request(
-            "https://api.openai.com/v1/chat/completions",
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
             headers={
                 "Authorization": f"Bearer {api_key}",
@@ -182,7 +182,7 @@ class AIScheduleCoach:
 
     def __init__(self, planner: Planner | None = None) -> None:
         self.retriever = Retriever()
-        self.planner = planner or OpenAIPlanner()
+        self.planner = planner or GeminiPlanner()
         self.validator = Validator()
 
     def create_plan(

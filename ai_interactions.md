@@ -16,7 +16,7 @@ AI planning, validation, deterministic fallback, Streamlit display, and tests.
 **What did the agent do?**
 
 Created `AIScheduleCoach/ai_schedule_coach.py`, connected it to `app.py`, added mock-planner tests,
-and documented the `OPENAI_API_KEY` setup in `README.md`.
+and documented the Gemini API key setup in `README.md`.
 
 **What did you have to verify or fix manually?**
 

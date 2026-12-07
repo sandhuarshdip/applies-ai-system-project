@@ -18,7 +18,7 @@ AI generated code often needed verification. I checked changes in the affected f
 
 ## System Limitations
 
-AI systems can misunderstand a prompt, produce plausible-looking code that contains subtle bugs, or make changes outside the requested scope. They do not reliably know whether a design choice is appropriate unless that choice and its constraints are explained. The AI schedule coach also depends on an external OpenAI-compatible provider, so network or API failures are possible. PawPal+ limits this risk by validating proposed task IDs and time budgets and falling back to a deterministic priority-sorted schedule when AI output is unavailable or invalid.
+AI systems can misunderstand a prompt, produce plausible-looking code that contains subtle bugs, or make changes outside the requested scope. They do not reliably know whether a design choice is appropriate unless that choice and its constraints are explained. The AI schedule coach also depends on Google's Gemini API, so network or API failures are possible. PawPal+ limits this risk by validating proposed task IDs and time budgets and falling back to a deterministic priority-sorted schedule when AI output is unavailable or invalid.
 
 The scheduling system has broader limitations as well. It sorts incomplete tasks by priority for today and tomorrow, but it does not optimize around every possible preference or produce exact conflict-free start times. Its total-time budget is a constraint for the AI coach, not a complete capacity model: task durations and overlapping scheduled times can still require owner judgment. Tests and manual review improve confidence, but they do not prove every possible real-world schedule is correct.
 

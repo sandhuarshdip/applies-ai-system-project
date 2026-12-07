@@ -26,7 +26,7 @@ The implementation follows the flow shown in `diagrams/architecture.mmd`:
 
 1. **Input:** The human enters the available time, while the app provides owner preferences and task data.
 2. **Retriever:** `Retriever` gathers incomplete tasks due today or tomorrow, including task IDs, descriptions, pets, durations, priorities, due dates, and scheduled times.
-3. **Planner:** `OpenAIPlanner` sends the retrieved context to an OpenAI-compatible chat-completions API and requests JSON containing `task_ids` and `reasoning`.
+3. **Planner:** `GeminiPlanner` sends the retrieved context to Google's OpenAI-compatible Gemini chat-completions endpoint and requests JSON containing `task_ids` and `reasoning`.
 4. **Validator:** `Validator` rejects unknown or duplicate IDs, completed tasks, proposals over budget, and schedule-time conflicts.
 5. **Fallback planner:** If planning or validation fails, `_fallback` uses priority order and fills the remaining time budget.
 6. **Display:** Streamlit shows the AI or fallback proposal and the selected tasks.
@@ -75,13 +75,18 @@ Open the local Streamlit URL shown in the terminal.
 
 ### 5. Optionally enable live AI
 
-Set the API key and optionally select a model in PowerShell:
+Set a Google Gemini API key and optionally select a Gemini model in PowerShell:
 
 ```powershell
-$env:OPENAI_API_KEY="your-key"
-$env:OPENAI_MODEL="gpt-4o-mini"
+$env:GEMINI_API_KEY="your-key"
+$env:GEMINI_MODEL="gemini-4-neon"
 streamlit run app.py
 ```
+
+Create a key in [Google AI Studio](https://aistudio.google.com/apikey). The
+default model is `gemini-4-neon`; set `GEMINI_MODEL` to another supported model
+if desired. This integration uses Google's OpenAI-compatible API endpoint; it
+does not require an OpenAI key or account.
 
 In the app:
 
@@ -136,7 +141,7 @@ The proposed tasks are replaced by validated, in-budget tasks from the real task
 **Input**
 
 - Available time: 20 minutes
-- The OpenAI API key is missing or the provider raises an error.
+- The Gemini API key is missing or the provider raises an error.
 
 **Result**
 
@@ -160,7 +165,7 @@ The existing priority sorter selects tasks that fit the 20-minute budget.
 
 ### Trade-offs
 
-- Live planning currently depends on an external OpenAI-compatible API and network availability.
+- Live planning currently depends on Google's OpenAI-compatible Gemini API and network availability.
 - AI responses are unreviewed for natural-language quality; code-level validation checks structure and scheduling constraints, not tone or every possible preference.
 - The planner receives a text/JSON context rather than external pet-care documents, so this is an agentic workflow rather than retrieval-augmented generation over a knowledge base.
 - The fallback does not assign start times or optimize around overlapping durations; it uses the existing project's priority and budget behavior.
@@ -187,7 +192,7 @@ python -m pytest tests/test_pawpal.py tests/test_app.py -q
 
 ### What does not yet work or is not verified
 
-- A live OpenAI request was not verified without a valid API key and account.
+- A live Gemini request was not verified without a valid API key and account.
 - There is no dedicated test for every possible malformed JSON shape.
 - The UI does not yet include an explicit approve/reject button for the AI plan.
 - Conflict validation currently compares exact scheduled times; it does not detect overlapping duration ranges.

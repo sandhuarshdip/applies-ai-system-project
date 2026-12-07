@@ -1,8 +1,14 @@
+import json
 from datetime import date, time, timedelta
 
 import pytest
 
-from AIScheduleCoach.ai_schedule_coach import AIScheduleCoach, ScheduleProposal
+from AIScheduleCoach.ai_schedule_coach import (
+    AIScheduleCoach,
+    GeminiPlanner,
+    RetrievedContext,
+    ScheduleProposal,
+)
 from pawpal_system import Owner, Pet, Schedule, Task
 
 
@@ -286,6 +292,70 @@ class MockPlanner:
 class FailingPlanner:
     def plan(self, context):
         raise RuntimeError("provider unavailable")
+
+
+def test_gemini_planner_sends_configured_request(monkeypatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-test-model")
+    captured = {}
+
+    class MockResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_value, traceback):
+            return False
+
+        def read(self):
+            return json.dumps(
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": json.dumps(
+                                    {
+                                        "task_ids": ["task-0"],
+                                        "reasoning": "Fits the available time.",
+                                    }
+                                )
+                            }
+                        }
+                    ]
+                }
+            ).encode()
+
+    def mock_urlopen(request, timeout):
+        captured["url"] = request.full_url
+        captured["authorization"] = request.get_header("Authorization")
+        captured["timeout"] = timeout
+        captured["payload"] = json.loads(request.data)
+        return MockResponse()
+
+    monkeypatch.setattr(
+        "AIScheduleCoach.ai_schedule_coach.urllib.request.urlopen",
+        mock_urlopen,
+    )
+    context = RetrievedContext("Jordan", "Morning care", 45, [])
+
+    proposal = GeminiPlanner().plan(context)
+
+    assert captured["url"] == (
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    )
+    assert captured["authorization"] == "Bearer test-key"
+    assert captured["timeout"] == 20
+    assert captured["payload"]["model"] == "gemini-test-model"
+    assert captured["payload"]["response_format"] == {"type": "json_object"}
+    assert proposal == ScheduleProposal(
+        ["task-0"], "Fits the available time.", "AI"
+    )
+
+
+def test_gemini_planner_requires_api_key(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    with pytest.raises(RuntimeError, match="GEMINI_API_KEY is not set"):
+        GeminiPlanner().plan(RetrievedContext("Jordan", "", 45, []))
 
 
 def test_ai_coach_accepts_valid_proposal() -> None:
